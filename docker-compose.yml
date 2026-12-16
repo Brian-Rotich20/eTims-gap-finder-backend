@@ -1,0 +1,23 @@
+# Local development database only. Do not use these credentials in production.
+name: etims-gap-finder
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: etims-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: etims
+      POSTGRES_PASSWORD: etims_dev_password
+      POSTGRES_DB: etims
+    ports:
+      - "5433:5432"
+    volumes:
+      - etims_pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etims -d etims"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  etims_pgdata:
